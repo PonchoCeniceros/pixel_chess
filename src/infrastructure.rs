@@ -14,18 +14,19 @@ pub const BOARD_SIZE: f32 = 180.0;
 pub const BOARD_SCALE: f32 = 2.0;
 pub const PIECE_SCALE: f32 = 0.5; // PNG de 81 px (40.5 lógicos × 2 en Retina)
 pub const SQUARE_SIZE: f32 = BOARD_SIZE / 8.0;
-/**
- * UTILS: mapear posicion en el dominio del tablero al dominio del videojuego
- */
+
+///
+/// UTILS: mapear posicion en el dominio del tablero al dominio del videojuego
+///
 fn square_to_world(square: Square) -> Vec3 {
     let x = -BOARD_SIZE / 2.0 + SQUARE_SIZE / 2.0 + square.file as f32 * SQUARE_SIZE;
     let y = -BOARD_SIZE / 2.0 + SQUARE_SIZE / 2.0 + square.rank as f32 * SQUARE_SIZE;
     Vec3::new(x * BOARD_SCALE, y * BOARD_SCALE, 1.0)
 }
 
-/**
- * UTILS: mapear posicion en el dominio del videojuego al dominio del tablero
- */
+///
+/// UTILS: mapear posicion en el dominio del videojuego al dominio del tablero
+///
 fn world_to_square(position: Vec2) -> Option<Square> {
     let board_size = BOARD_SIZE * BOARD_SCALE;
     let x = position.x + board_size / 2.0;
@@ -40,9 +41,9 @@ fn world_to_square(position: Vec2) -> Option<Square> {
     Some(Square { file, rank })
 }
 
-/**
- * UTILS: renderizar una pieza en el tablero
- */
+///
+/// UTILS: renderizar una pieza en el tablero
+///
 fn spawn_piece(
     commands: &mut Commands,
     asset_server: &AssetServer,
@@ -82,9 +83,9 @@ fn spawn_piece(
     ));
 }
 
-/**
- * UTILS: renderizar todo el juego en el tablero
- */
+///
+/// UTILS: renderizar todo el juego en el tablero
+///
 fn spawn_game(commands: &mut Commands, asset_server: &AssetServer) {
     // Piezas negras
     spawn_piece(
@@ -237,9 +238,9 @@ fn spawn_game(commands: &mut Commands, asset_server: &AssetServer) {
     }
 }
 
-/**
- * SETUP: iniciar una partida de ajedrez
- */
+///
+/// SETUP: iniciar una partida de ajedrez
+///
 pub fn init_game(mut commands: Commands, asset_server: Res<AssetServer>) {
     // colocar la camara
     commands.spawn(Camera2d);
@@ -270,48 +271,9 @@ pub fn init_game(mut commands: Commands, asset_server: Res<AssetServer>) {
     spawn_game(&mut commands, &asset_server);
 }
 
-/**
- * seleccionar una pieza del tablero
- *
- *             JUGADOR
- *                │
- *              CLICK
- *                │
- *                ▼
- *      ┌──────────────────┐
- *      │ Sistema selección│
- *      └────────┬─────────┘
- *               │
- *        ¿hay Selected?
- *          /          \
- *        NO            SÍ
- *        │             │
- *        ▼             ▼
- * seleccionar      ¿pieza propia
- *    pieza          en click?
- *                  /        \
- *                SÍ          NO
- *                │            │
- *                ▼            ▼
- *         cambiar selección  destino
- *                              │
- *                              ▼
- *                   obtener estado ECS
- *                              │
- *                              ▼
- *                      reglas del Domain
- *                              │
- *                        ¿es válido?
- *                        /       \
- *                      NO         SÍ
- *                      │           │
- *                      ▼           ▼
- *                  rechazar    mover pieza
- *                                  │
- *                                  ▼
- *                             cambiar turno
- *
- */
+///
+/// Seleccionar una pieza del tablero
+///
 pub fn select_piece(
     mouse: Res<ButtonInput<MouseButton>>,
     windows: Query<&Window>,
@@ -327,23 +289,22 @@ pub fn select_piece(
     let window = windows.single().unwrap();
     let (camera, camera_transform) = camera.single().unwrap();
 
-    // voy a desestructurar (y "desempaquetar") la posicion del click en la ventada
-    // por desempaquetar me refiero a hacer pattern matching sobre el Option y extraigo el Vec2 contenido en Some
+    // ① extraer la posicion del cursor
+    // ② extraer la posicion del viewport
+    // ③ calcular el escaque que se selecciono
     let Some(cursor_position) = window.cursor_position() else {
         return;
     };
 
-    // voy a desestructurar (y "desempaquetar") la posicion del click respecto a la camara
     let Ok(world_position) = camera.viewport_to_world_2d(camera_transform, cursor_position) else {
         return;
     };
 
-    // voy a calcular el escaque que se selecciono
     let Some(square) = world_to_square(world_position) else {
         return;
     };
 
-    // voy a localizar cual fue la pieza que "seleccione con el mouse" y a marcarla justamente como
+    // localizar cual fue la pieza que "seleccione con el mouse" y a marcarla justamente como
     // seleccionada
     for (entity, piece) in &pieces {
         if piece.square == square {
@@ -353,9 +314,9 @@ pub fn select_piece(
     }
 }
 
-/**
- * buscar y seleccionar a los reyes en el tablero
- */
+///
+/// buscar y seleccionar a los reyes en el tablero
+///
 pub fn select_king(mut commands: Commands, query: Query<(Entity, &ChessPiece)>) {
     for (entity, piece) in &query {
         if piece.kind == PieceKind::King {

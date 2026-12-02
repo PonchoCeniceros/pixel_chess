@@ -1,6 +1,6 @@
 # Pixel Chess
 
-Un juego de ajedrez 2D con estética pixel art desarrollado en **Rust** utilizando **Bevy**.
+Un juego de ajedrez 2D desarrollado en **Rust** utilizando **Bevy**.
 
 El proyecto tiene como objetivo servir como práctica para aprender desarrollo de videojuegos con Rust y, al mismo tiempo y explorar la arquitectura **ECS (Entity Component System)** de Bevy.
 
@@ -44,4 +44,46 @@ src/
 
 [docs.rs/bevy](https://docs.rs/bevy/latest/bevy/?search=)
 
+## Diagramas
 
+Diagrama de flujo para seleccionar una pieza del tablero:
+
+```
+            JUGADOR
+               │
+             CLICK
+               │
+               ▼
+     ┌──────────────────┐
+     │ Sistema selección│
+     └────────┬─────────┘
+              │
+       ¿hay Selected?
+         /          \
+       NO            SÍ
+       │             │
+       ▼             ▼
+seleccionar      ¿pieza propia
+   pieza          en click?
+                 /        \
+               SÍ          NO
+               │            │
+               ▼            ▼
+        cambiar selección  destino
+                             │
+                             ▼
+                  obtener estado ECS
+                             │
+                             ▼
+                     reglas del Domain
+                             │
+                       ¿es válido?
+                       /       \
+                     NO         SÍ
+                     │           │
+                     ▼           ▼
+                 rechazar    mover pieza
+                                 │
+                                 ▼
+                            cambiar turno
+```
