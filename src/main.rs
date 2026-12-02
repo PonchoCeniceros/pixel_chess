@@ -39,7 +39,7 @@ mod infrastructure;
 // PluginGroup     → permite configurar grupos de plugins.
 // default()       → construye valores usando Default.
 
-use crate::infrastructure::*;
+use crate::infrastructure::{engine::Engine, game::Game};
 use bevy::prelude::*;
 
 /**
@@ -60,7 +60,7 @@ fn main() {
                     ..default()
                 }),
         )
-        .add_systems(Startup, init_game)
-        .add_systems(Update, select_piece)
+        .add_systems(Startup, Engine::init_game)
+        .add_systems(Update, Game::select_piece)
         .run();
 }
